@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="page-content">
+    <h1 class="page-title">
+        <i class="fa fa-home"></i>
+        用户地区分布
+    </h1>
+    <section class="no-padding-bottom">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="block"
+                         style="background-color: white; border-radius: var(--border-radius); box-shadow: var(--box-shadow); overflow: hidden; margin-bottom: 1.5rem;">
+                        <div class="title">
+                            <strong class="d-block" style="color:#4e73df; font-size: 1.2rem;">抖音用户地区分布</strong>
+                            <span class="d-block text-muted small">基于全国各省市用户数据可视化展示</span>
+                        </div>
+                        <div class="block-body p-0">
+                            <div id="main" style="width: 100%;height: 600px; border-radius: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="{% static 'js/echarts.js'%}"></script>
+<script src="{% static 'js/china.js'%}"></script>
+<script>
+    var myChart = echarts.init(document.getElementById('main'));
+
+    var mapDataFromDjango = {{ result | safe }};
+
+    // 合并地址坐标库（抖音热门地址 + 数据库地址）
+    var geoCoordMap = {
+        // 一、数据库中已有的省级地址
+        "广东": [113.264385, 23.129113],    // 省会广州
+        "四川": [104.065735, 30.657003],    // 省会成都
+        "浙江": [120.15507, 30.274084],     // 省会杭州
+        "江苏": [118.796877, 32.060255],    // 省会南京
+        "山东": [117.000923, 36.675807],    // 省会济南
+        "河南": [113.665412, 34.757975],    // 省会郑州
+        "云南": [102.718301, 25.045384],    // 省会昆明
+        "安徽": [117.283042, 31.86119],     // 省会合肥
+        "河北": [114.514862, 38.042309],    // 省会石家庄
+        "辽宁": [123.429096, 41.835444],    // 省会沈阳
+        "重庆": [106.550464, 29.563761],    // 直辖市
+        "江西": [115.858197, 28.682329],    // 省会南昌
+        "湖北": [114.305469, 30.592777],    // 省会武汉
+        "湖南": [112.982277, 28.112532],    // 省会长沙
+        "广西": [108.320004, 22.82402],     // 省会南宁
+        "北京": [116.407394, 39.904211],    // 直辖市
+        "贵州": [106.713478, 26.578343],    // 省会贵阳
+        "内蒙古": [111.670801, 40.818311],  // 省会呼和浩特
+        "上海": [121.480237, 31.236305],    // 直辖市
+        "吉林": [125.323557, 43.817071],    // 省会长春
+
+        // 二、抖音热门城市及地区（补充）
+        "深圳": [114.057865, 22.543096],
+        "西安": [108.954224, 34.265215],
+        "苏州": [120.619585, 31.299379],
+        "长沙": [112.982277, 28.112532],
+        "天津": [117.200983, 39.084158],
+        "东莞": [113.758231, 23.026997],
+        "青岛": [120.38264, 36.067082],
+        "三亚": [109.50901, 18.186251],
+        "丽江": [100.25189, 26.86749],
+        "大理": [100.188463, 25.694641],
+        "厦门": [118.11022, 24.490474],
+        "拉萨": [91.132212, 29.660361],
+        "哈尔滨": [126.633536, 45.803775],
+        "桂林": [110.299797, 25.274158],
+        "阳朔": [110.472313, 24.764706],
+        "西双版纳": [100.803714, 22.007716],
+        "张家界": [110.480133, 29.117061],
+        "临沂": [118.36299, 35.110531],
+        "保定": [115.470152, 38.880055],
+        "周口": [114.646515, 33.635418],
+        "徐州": [117.18187, 34.269428],
+        "邯郸": [114.477538, 36.61729],
+        "西安碑林": [108.961746, 34.267078],
+        "成都锦里": [104.064915, 30.656733],
+        "重庆解放碑": [106.550823, 29.562846],
+        "上海浦东": [121.501652, 31.233426],
+        "北京朝阳": [116.481028, 39.919034]
+    };
+
+    // 数据转换函数
+    var convertData = function(data) {
+        var res = [];
+        for (var i = 0; i < data.length; i++) {
+            var item = data[i];
+            var name = item.name;
+            var value = item.value;
+            if (geoCoordMap[name]) {
+                res.push({
+                    name: name,
+                    value: geoCoordMap[name].concat(value)
+                });
+            }
+        }
+        return res;
+    };
+
+    // 处理后端数据
+    var chartData = convertData(mapDataFromDjango);
+
+    // 最终优化配置
+    var option = {
+        title: {
+            text: '热门评论用户地区TOP分布',
+            left: 'center',
+            textStyle: {
+                color: '#4e73df',
+                fontSize: 18,
+                fontWeight: 'bold'
+            },
+            subtext: '',
+            subtextStyle: {
+                color: '#666',
+                fontSize: 12
+            }
+        },
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            borderColor: '#eee',
+            borderWidth: 1,
+            padding: 12,
+            formatter: function(params) {
+                return `<div style="font-weight:bold; color:#4e73df">${params.name}</div>
+                        <div>评论数：${params.value[2]}条</div>`;
+            },
+            textStyle: {
+                color: '#333',
+                fontSize: 13
+            },
+            shadowBlur: 5,
+            shadowColor: 'rgba(0,0,0,0.1)'
+        },
+        // 隐藏视觉映射，避免覆盖主题色
+        visualMap: {
+            show: false
+        },
+        geo: {
+            map: 'china',
+            roam: true,
+            zoom: 1.2,
+            label: {
+                show: true,
+                fontSize: 10,
+                color: '#555',
+                emphasis: {
+                    fontSize: 12,
+                    color: '#4e73df',
+                    fontWeight: 'bold'
+                }
+            },
+            itemStyle: {
+                normal: {
+                    areaColor: '#f9f9f9',
+                    borderColor: '#e0e0e0',
+                    borderWidth: 1
+                },
+                emphasis: {
+                    areaColor: '#f0f7ff',
+                    borderColor: '#bdd7e7',
+                    borderWidth: 2
+                }
+            }
+        },
+        // 雷达扩散效果核心配置
+        series: [
+            {
+                name: '评论分布',
+                type: 'effectScatter', // 支持涟漪效果的类型
+                coordinateSystem: 'geo',
+                data: chartData,
+                // 气泡大小（根据数据量调整，确保可见）
+                symbolSize: function(val) {
+                    var size = val[2] / 20; // 分母越小气泡越大（数据少改10）
+                    return Math.max(Math.min(size, 60), 15); // 最小15px，最大60px
+                },
+                // 雷达涟漪效果
+                showEffectOn: 'render', // 加载完成立即显示
+                rippleEffect: {
+                    period: 2, // 2秒一次脉冲
+                    scale: 4, // 扩散4倍大小
+                    brushType: 'fill', // 填充式扩散（更明显）
+                    color: 'rgba(231, 76, 60, 0.6)' // 半透明主题色
+                },
+                // 气泡样式（主题色）
+                itemStyle: {
+                    color: '#e74c3c',
+                    opacity: 0.9,
+                    shadowBlur: 20,
+                    shadowColor: 'rgba(231, 76, 60, 0.7)'
+                },
+                // 鼠标hover效果
+                emphasis: {
+                    itemStyle: {
+                        color: '#c0392b', // 深色主题色
+                        shadowBlur: 30
+                    },
+                    scale: true,
+                    scaleSize: 10
+                },
+                // 加载动画
+                animation: true,
+                animationDuration: 2000,
+                animationEasing: 'bounceOut'
+            }
+        ]
+    };
+
+    // 渲染图表
+    myChart.setOption(option);
+
+    // 窗口大小自适应
+    window.addEventListener('resize', function() {
+        myChart.resize();
+    });
+</script>
+{% endblock %}

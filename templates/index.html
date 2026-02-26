@@ -1,0 +1,945 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    /* 抖音数据分析平台首页样式 */
+    .page-content {
+        margin-top: 60px;
+        padding: 2rem;
+        min-height: calc(100vh - 60px);
+        background-color: var(--content-bg);
+    }
+
+    .page-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .page-title i {
+        margin-right: 0.75rem;
+        color: var(--primary-color);
+    }
+
+    /* 数据统计网格 */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* 统计卡片样式 */
+    .stat-card {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58, 59, 69, 0.2);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+
+    .stat-card.primary::before {
+        background-color: var(--primary-color);
+    }
+
+    .stat-card.secondary::before {
+        background-color: var(--success-color);
+    }
+
+    .stat-card.danger::before {
+        background-color: var(--danger-color);
+    }
+
+    .stat-card.warning::before {
+        background-color: var(--warning-color);
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.25rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .stat-card.primary .stat-icon {
+        background-color: var(--primary-color);
+    }
+
+    .stat-card.secondary .stat-icon {
+        background-color: var(--success-color);
+    }
+
+    .stat-card.danger .stat-icon {
+        background-color: var(--danger-color);
+    }
+
+    .stat-card.warning .stat-icon {
+        background-color: var(--warning-color);
+    }
+
+    .stat-title {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--dark-color);
+    }
+
+    /* 进度条样式 */
+    .stat-progress {
+        background-color: #ecf0f1;
+        border-radius: 10px;
+        height: 8px;
+        overflow: hidden;
+    }
+
+    .stat-progress-bar {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.6s ease;
+    }
+
+    .stat-card.primary .stat-progress-bar {
+        background-color: var(--primary-color);
+    }
+
+    .stat-card.secondary .stat-progress-bar {
+        background-color: var(--success-color);
+    }
+
+    .stat-card.danger .stat-progress-bar {
+        background-color: var(--danger-color);
+    }
+
+    .stat-card.warning .stat-progress-bar {
+        background-color: var(--warning-color);
+    }
+
+    /* 图表区域样式 */
+    .chart-section {
+        margin-top: 2rem;
+    }
+
+    .chart-container {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .chart-title i {
+        margin-right: 0.5rem;
+        color: var(--primary-color);
+    }
+
+    /* 数据表格样式 */
+    .data-table {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        overflow: hidden;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .data-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        background-color: var(--light-color);
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--dark-color);
+        border-bottom: 2px solid var(--topbar-border);
+    }
+
+    .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--topbar-border);
+        color: var(--dark-color);
+    }
+
+    .data-table tr:hover {
+        background-color: var(--light-color);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .page-content {
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+        }
+
+        .stat-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .stat-icon {
+            margin-right: 0;
+            margin-bottom: 0.75rem;
+        }
+    }
+
+    /* 动画效果 */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .stat-card {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .stat-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .stat-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .stat-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .stat-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    /* 额外的数据可视化样式 */
+    .chart-placeholder {
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        border-radius: var(--border-radius);
+        color: #7f8c8d;
+        font-size: 1.1rem;
+    }
+
+    /* 数据趋势样式 */
+    .trend-indicator {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        margin-top: 0.25rem;
+    }
+
+    .trend-up {
+        background-color: rgba(28, 200, 138, 0.1);
+        color: var(--success-color);
+    }
+
+    .trend-down {
+        background-color: rgba(231, 74, 59, 0.1);
+        color: var(--danger-color);
+    }
+
+    .trend-indicator i {
+        margin-right: 0.25rem;
+    }
+
+    /* 统计摘要样式 */
+    .summary-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+
+    .summary-item {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .summary-label {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+    }
+        /* 表格整体样式 */
+    .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--box-shadow);
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 1rem 1.25rem;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .data-table th {
+        background-color: var(--light-color);
+        color: var(--dark-color);
+        font-weight: 600;
+        border-bottom: 2px solid var(--topbar-border);
+    }
+
+    .data-table td {
+        border-bottom: 1px solid var(--topbar-border);
+        color: var(--dark-color);
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* 行 hover 效果 */
+    .data-table tr:hover {
+        background-color: rgba(248, 249, 250, 0.5);
+        transform: translateY(-1px);
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 文字截断 */
+    .text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* 状态标签样式 */
+    .badge {
+        padding: 0.35em 0.6em;
+        font-size: 0.75em;
+        font-weight: 600;
+        border-radius: 0.375rem;
+        color: white;
+    }
+
+    .badge.bg-danger { background-color: #dc3545; }
+    .badge.bg-primary { background-color: #0d6efd; }
+    .badge.bg-info { background-color: #0dcaf0; }
+    .badge.bg-success { background-color: #198754; }
+    .badge.bg-warning { background-color: #ffc107; color: #212529; }
+</style>
+<div class="page-content">
+    <h1 class="page-title">
+        <i class="fa fa-home"></i>
+        抖音数据分析平台
+    </h1>
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fa fa-database"></i>
+                </div>
+                <div>
+                    <div class="stat-title">最大数据量</div>
+                    <div class="stat-value">{{ maxData }}</div>
+                </div>
+            </div>
+            <div class="stat-progress">
+                <div class="stat-progress-bar" style="width: 30%"></div>
+            </div>
+        </div>
+
+        <div class="stat-card secondary">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fa fa-thumbs-up"></i>
+                </div>
+                <div>
+                    <div class="stat-title">最大点赞量</div>
+                    <div class="stat-value">{{ maxLike }}</div>
+                </div>
+            </div>
+            <div class="stat-progress">
+                <div class="stat-progress-bar" style="width: 70%"></div>
+            </div>
+        </div>
+
+        <div class="stat-card danger">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fa fa-comments"></i>
+                </div>
+                <div>
+                    <div class="stat-title">最大评论量</div>
+                    <div class="stat-value">{{ maxComment }}</div>
+                </div>
+            </div>
+            <div class="stat-progress">
+                <div class="stat-progress-bar" style="width: 55%"></div>
+            </div>
+        </div>
+
+        <div class="stat-card warning">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fa fa-star"></i>
+                </div>
+                <div>
+                    <div class="stat-title">最大收藏量</div>
+                    <div class="stat-value">{{ maxCollect }}</div>
+                </div>
+            </div>
+            <div class="stat-progress">
+                <div class="stat-progress-bar" style="width: 60%"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chart-container">
+        <h3 class="chart-title">
+            <i class="fa fa-bar-chart"></i>
+            视频信息排行
+        </h3>
+        <div id="main" style="width: 100%;height: 450px;"></div>
+    </div>
+<style>
+    /* 分页样式 */
+    .pagination {
+        display: inline-flex;
+        padding-left: 0;
+        list-style: none;
+        border-radius: var(--border-radius);
+    }
+
+    .page-item {
+        margin: 0 2px;
+    }
+
+    .page-link {
+        position: relative;
+        display: block;
+        padding: 0.5rem 0.75rem;
+        color: var(--primary-color);
+        text-decoration: none;
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+
+    .page-item.active .page-link {
+        z-index: 3;
+        color: white;
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .page-item:hover .page-link:not(.disabled) {
+        color: #0a58ca;
+        background-color: #f1f5f9;
+        border-color: #dee2e6;
+        transform: translateY(-1px);
+    }
+
+    .page-item.disabled .page-link {
+        color: #6c757d;
+        pointer-events: none;
+        background-color: white;
+        border-color: #dee2e6;
+        opacity: 0.6;
+    }
+
+    /* 跳转按钮样式 */
+    .pagination-jump input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.25);
+    }
+
+    .pagination-jump button:hover {
+        background-color: #0a58ca;
+    }
+</style>
+<div class="table-container">
+    <div class="table-header">
+        <h3 class="table-title">视频数据表格</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>用户名</th>
+                    <th>粉丝数量</th>
+                    <th>视频描述</th>
+                    <th>发表时间</th>
+                    <th>视频时长</th>
+                    <th>点赞数量</th>
+                    <th>收藏数量</th>
+                    <th>评论数量</th>
+                    <th>分享数量</th>
+                    <th>下载数量</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in page_obj %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.username }}</td>
+                    <td>{{ item.fansCount }}</td>
+                    <td class="text-truncate" style="max-width: 200px;">{{ item.description }}</td>
+                    <td>{{ item.publishTime }}</td>
+                    <td>{{ item.duration }}</td>
+                    <td><span class="badge bg-danger">{{ item.likeCount }}</span></td>
+                    <td><span class="badge bg-primary">{{ item.collectCount }}</span></td>
+                    <td><span class="badge bg-info">{{ item.commentCount }}</span></td>
+                    <td><span class="badge bg-success">{{ item.shareCount }}</span></td>
+                    <td><span class="badge bg-warning">{{ item.downloadCount }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" class="text-center text-muted">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination-container" style="margin-top: 1.5rem; text-align: center;">
+    <nav class="pagination-nav">
+        <ul class="pagination">
+            <!-- 上一页 -->
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="上一页">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" aria-label="上一页">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+
+            <!-- 页码导航（只显示当前页前后2页和首尾页） -->
+            {% if page_obj.number|add:'-2' > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">1</a>
+                </li>
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.paginator.num_pages > page_obj.number|add:'2' %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                        {{ page_obj.paginator.num_pages }}
+                    </a>
+                </li>
+            {% endif %}
+
+            <!-- 下一页 -->
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="下一页">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" aria-label="下一页">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+
+        <!-- 页码输入跳转 -->
+        <div class="pagination-jump" style="margin-top: 1rem;">
+            <span style="color: #666; margin-right: 0.5rem;">共 {{ page_obj.paginator.num_pages }} 页</span>
+            <input type="number" id="pageNum" min="1" max="{{ page_obj.paginator.num_pages }}"
+                   value="{{ page_obj.number }}" style="width: 50px; padding: 0.375rem; border: 1px solid #ddd; border-radius: 4px; text-align: center;">
+            <button onclick="jumpToPage()" style="margin-left: 0.5rem; padding: 0.375rem 0.75rem; background-color: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                跳转
+            </button>
+        </div>
+    </nav>
+</div>
+
+    </div>
+</div>
+    <script>
+    // 页码跳转功能
+    function jumpToPage() {
+        const pageNum = document.getElementById('pageNum').value;
+        const maxPage = {{ page_obj.paginator.num_pages }};
+        // 验证页码合法性
+        if (pageNum && !isNaN(pageNum) && pageNum >= 1 && pageNum <= maxPage) {
+            window.location.href = `?page=${pageNum}`;
+        } else {
+            alert(`请输入1到${maxPage}之间的页码`);
+        }
+    }
+
+    // 支持回车键跳转
+    document.getElementById('pageNum').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            jumpToPage();
+        }
+    });
+</script>
+<script src="{% static 'js/echarts.js'%}"></script>
+<script>
+    const chartDom = document.getElementById('main');
+    const myChart = echarts.init(chartDom);
+
+    const colorPalette = {
+        like: '#FF4D4F',
+        comment: '#1890FF',
+        rate: '#FAAD14'
+    };
+
+    const option = {
+        textStyle: {
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontSize: 12,
+            color: '#333'
+        },
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        borderColor: '#eee',
+        borderWidth: 1,
+        borderRadius: 8,
+        padding: [15, 20, 15, 10],
+
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'cross',
+                crossStyle: {
+                    color: '#ddd',
+                    width: 2,
+                    type: 'dashed'
+                }
+            },
+            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            borderColor: '#eee',
+            borderWidth: 1,
+            borderRadius: 6,
+            padding: 12,
+            boxShadow: '0 3px 10px rgba(0, 0, 0, 0.1)',
+            textStyle: { color: '#555' },
+            formatter: function(params) {
+                let res = `<div style="font-weight: bold; margin-bottom: 5px">${params[0].name}</div>`;
+                params.forEach(item => {
+                    const unit = item.seriesName === '比率' ? '%' : '个';
+                    res += `<div style="display: flex; align-items: center; margin: 3px 0">
+                              <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: ${item.color}; margin-right: 6px;"></span>
+                              <span>${item.seriesName}: ${item.value} ${unit}</span>
+                            </div>`;
+                });
+                return res;
+            }
+        },
+
+        toolbox: {
+            feature: {
+                dataView: {
+                    show: true,
+                    readOnly: false,
+                    title: '数据视图',
+                    backgroundColor: '#fff',
+                    borderColor: '#eee'
+                },
+                magicType: {
+                    show: true,
+                    type: ['line', 'bar'],
+                    title: { line: '折线图', bar: '柱状图' }
+                },
+                restore: { show: true, title: '重置' },
+                saveAsImage: {
+                    show: true,
+                    title: '保存图片',
+                    pixelRatio: 2
+                }
+            },
+            iconStyle: {
+                borderColor: '#999',
+                color: '#666'
+            },
+            emphasis: {
+                iconStyle: {
+                    borderColor: '#1890FF',
+                    color: '#1890FF'
+                }
+            }
+        },
+
+        legend: {
+            data: ['点赞', '评论', '比率'],
+            top: 10,
+            left: 'center',
+            icon: 'circle',
+            itemWidth: 10,
+            itemHeight: 10,
+            itemGap: 20,
+            textStyle: {
+                color: '#666',
+                fontSize: 13
+            },
+            emphasis: {
+                textStyle: {
+                    color: '#1890FF',
+                    fontWeight: 'bold'
+                }
+            }
+        },
+
+        grid: {
+            left: '5%',
+            right: '10%',
+            bottom: '10%',
+            containLabel: true
+        },
+
+        xAxis: [
+            {
+                type: 'category',
+                data: {{ xData | safe }},
+                axisPointer: { type: 'shadow' },
+                axisLine: {
+                    lineStyle: { color: '#eee' }
+                },
+                axisTick: { show: false },
+                axisLabel: {
+                    color: '#666',
+                    interval: 0,
+                    rotate: 45,
+                    margin: 20,
+                    formatter: function(value) {
+                        return value.length > 15 ? value.substr(0, 15) + '...' : value;
+                    }
+                },
+                splitLine: {
+                    show: true,
+                    lineStyle: {
+                        color: '#f5f5f5',
+                        type: 'dashed'
+                    }
+                }
+            }
+        ],
+
+        yAxis: [
+            {
+                type: 'value',
+                name: '数量',
+                nameTextStyle: {
+                    color: '#666',
+                    padding: [0, 0, 0, 10]
+                },
+                min: 0,
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: {
+                    color: '#666',
+                    formatter: '{value} 个'
+                },
+                splitLine: {
+                    lineStyle: { color: '#f5f5f5' }
+                }
+            },
+            {
+                type: 'value',
+                name: '比率',
+                nameTextStyle: {
+                    color: colorPalette.rate,
+                    padding: [0, 0, 0, 10]
+                },
+                min: 0,
+                max: 100,
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: {
+                    color: '#666',
+                    formatter: '{value} %'
+                },
+                splitLine: { show: false }
+            }
+        ],
+
+        series: [
+            {
+                name: '点赞',
+                type: 'bar',
+                data: {{ xData1 | safe }},
+                itemStyle: {
+                    color: colorPalette.like,
+                    borderRadius: [4, 4, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: '#E83A3B',
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(0, 0, 0, 0.2)'
+                    }
+                },
+                animationDuration: 1000,
+                animationEasing: 'elasticOut'
+            },
+            {
+                name: '评论',
+                type: 'bar',
+                data: {{ xData2 | safe }},
+                itemStyle: {
+                    color: colorPalette.comment,
+                    borderRadius: [4, 4, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: '#0E75D1',
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(0, 0, 0, 0.2)'
+                    }
+                },
+                animationDuration: 1200,
+                animationEasing: 'elasticOut'
+            },
+            {
+                name: '比率',
+                type: 'line',
+                yAxisIndex: 1,
+                data: {{ xData3 | safe }},
+                symbol: 'circle',
+                symbolSize: 8,
+                itemStyle: {
+                    color: colorPalette.rate,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                },
+                lineStyle: {
+                    color: colorPalette.rate,
+                    width: 3,
+                    shadowBlur: 10,
+                    shadowColor: 'rgba(250, 173, 20, 0.3)'
+                },
+                areaStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: 'rgba(250, 173, 20, 0.3)' },
+                        { offset: 1, color: 'rgba(250, 173, 20, 0)' }
+                    ])
+                },
+                emphasis: {
+                    symbolSize: 10,
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowColor: 'rgba(0, 0, 0, 0.3)'
+                    }
+                },
+                animationDuration: 1500,
+                animationEasing: 'elasticOut'
+            }
+        ],
+
+        animation: true,
+        animationDuration: 1500,
+        animationEasingUpdate: 'cubicOut'
+    };
+
+    myChart.setOption(option);
+
+    // 响应窗口大小变化
+    window.addEventListener('resize', () => {
+        myChart.resize();
+    });
+
+    // 页面加载完成后重绘图表
+    window.onload = function() {
+        myChart.resize();
+    };
+</script>
+{% endblock %}

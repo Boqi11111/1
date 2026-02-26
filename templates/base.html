@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>抖音数据分析系统</title>
+    <meta name="description" content="抖音数据分析平台">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="all,follow">
+    <link rel="stylesheet" href="/static/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/vendor/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="shortcut icon" href="/static/img/favicon.ico">
+</head>
+<style>/* 抖音数据分析系统样式 */
+:root {
+    --primary-color: #4e73df;
+    --primary-dark: #2e59d9;
+    --success-color: #1cc88a;
+    --info-color: #36b9cc;
+    --warning-color: #f6c23e;
+    --danger-color: #e74a3b;
+    --dark-color: #5a5c69;
+    --light-color: #f8f9fc;
+    --sidebar-bg: #2c3e50;
+    --sidebar-color: #ecf0f1;
+    --sidebar-hover: #34495e;
+    --topbar-bg: #fff;
+    --topbar-border: #e3e6f0;
+    --content-bg: #f8f9fc;
+    --border-radius: 8px;
+    --box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', 'Helvetica', 'Arial', sans-serif;
+    background-color: var(--content-bg);
+    color: var(--dark-color);
+    overflow-x: hidden;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* 侧边栏样式 */
+.sidebar {
+    width: 250px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #224abe 100%);
+    color: var(--sidebar-color);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    transition: var(--transition);
+    box-shadow: var(--box-shadow);
+    overflow-y: auto;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+.sidebar-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--sidebar-color);
+}
+
+.logo-icon {
+    font-size: 1.8rem;
+    margin-right: 0.75rem;
+    color: #ffffff;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.logo span {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.sidebar-menu {
+    padding: 1rem 0;
+}
+
+.menu-title {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 600;
+    letter-spacing: 1px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.menu-item {
+    position: relative;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+    border-left: 3px solid transparent;
+}
+
+.menu-link:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border-left-color: #ffffff;
+    transform: translateX(5px);
+}
+
+.menu-link.active {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border-left-color: #ffffff;
+    font-weight: 600;
+}
+
+.menu-link.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: #ffffff;
+}
+
+.menu-link i {
+    width: 24px;
+    margin-right: 0.75rem;
+    font-size: 1rem;
+    text-align: center;
+    color: #ffffff;
+}
+
+.menu-link span {
+    flex: 1;
+    font-size: 0.95rem;
+}
+
+/* 主内容区域 */
+.main-content {
+    flex: 1;
+    margin-left: 250px;
+    transition: var(--transition);
+}
+
+/* 顶部导航栏 */
+.topbar {
+    height: 60px;
+    background-color: var(--topbar-bg);
+    border-bottom: 1px solid var(--topbar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    position: fixed;
+    top: 0;
+    left: 250px;
+    right: 0;
+    z-index: 999;
+    box-shadow: var(--box-shadow);
+}
+
+.toggle-sidebar {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--dark-color);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.toggle-sidebar:hover {
+    background-color: var(--light-color);
+    color: var(--primary-color);
+}
+
+.user-menu {
+    position: relative;
+}
+
+.user-dropdown {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary-color);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    width: 220px;
+    z-index: 1000;
+    display: none;
+    margin-top: 0.5rem;
+}
+
+.user-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+.dropdown-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--topbar-border);
+    text-align: center;
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--dark-color);
+}
+
+.user-role {
+    font-size: 0.8rem;
+    color: var(--info-color);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    color: var(--dark-color);
+    transition: var(--transition);
+}
+
+.dropdown-item:hover {
+    background-color: var(--light-color);
+    color: var(--primary-color);
+}
+
+.dropdown-item i {
+    width: 20px;
+    margin-right: 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* 页面内容区域 */
+.page-content {
+    margin-top: 60px;
+    padding: 2rem;
+    min-height: calc(100vh - 60px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .topbar {
+        left: 0;
+    }
+
+    .page-content {
+        padding: 1rem;
+    }
+
+    .dropdown-menu {
+        width: 180px;
+    }
+}
+
+/* 动画效果 */
+.sidebar, .topbar, .main-content {
+    transition: margin-left var(--transition);
+}
+
+/* 卡片样式 */
+.card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* 按钮样式 */
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+}
+
+/* 表格样式 */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--topbar-border);
+}
+
+.table th {
+    background-color: var(--light-color);
+    font-weight: 600;
+}
+
+/* 图表容器 */
+.chart-container {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* 数据统计卡片 */
+.stat-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.stat-icon.primary {
+    background-color: var(--primary-color);
+}
+
+.stat-icon.success {
+    background-color: var(--success-color);
+}
+
+.stat-icon.info {
+    background-color: var(--info-color);
+}
+
+.stat-icon.warning {
+    background-color: var(--warning-color);
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--dark-color);
+}
+
+.stat-content p {
+    margin: 0;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+/* 页面标题样式 */
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+}
+
+.page-title i {
+    margin-right: 0.75rem;
+    color: var(--primary-color);
+}
+
+/* 数据统计网格 */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* 统计卡片样式 */
+.stat-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 1.5rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 2rem 0 rgba(58, 59, 69, 0.2);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.stat-card.primary::before {
+    background-color: var(--primary-color);
+}
+
+.stat-card.secondary::before {
+    background-color: var(--success-color);
+}
+
+.stat-card.danger::before {
+    background-color: var(--danger-color);
+}
+
+.stat-card.warning::before {
+    background-color: var(--warning-color);
+}
+
+.stat-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-card.primary .stat-icon {
+    background-color: var(--primary-color);
+}
+
+.stat-card.secondary .stat-icon {
+    background-color: var(--success-color);
+}
+
+.stat-card.danger .stat-icon {
+    background-color: var(--danger-color);
+}
+
+.stat-card.warning .stat-icon {
+    background-color: var(--warning-color);
+}
+
+.stat-title {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--dark-color);
+}
+
+/* 进度条样式 */
+.stat-progress {
+    background-color: #ecf0f1;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+}
+
+.stat-progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+.stat-card.primary .stat-progress-bar {
+    background-color: var(--primary-color);
+}
+
+.stat-card.secondary .stat-progress-bar {
+    background-color: var(--success-color);
+}
+
+.stat-card.danger .stat-progress-bar {
+    background-color: var(--danger-color);
+}
+
+.stat-card.warning .stat-progress-bar {
+    background-color: var(--warning-color);
+}
+
+/* 动画效果 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-card {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.stat-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.stat-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.stat-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.stat-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+</style>
+<body>
+<div class="app-container">
+    <!--    侧边栏-->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="/home/index" class="logo">
+                <i class="fa fa-bar-chart logo-icon"></i>
+                <span>抖音视频数据分析</span>
+            </a>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-title">导航菜单</div>
+            <div class="menu-item">
+                <a href="/home/index" class="menu-link">
+                    <i class="fa fa-home"></i>
+                    <span>首页</span>
+                </a>
+            </div>
+            <div class="menu-item">
+                <a href="/home/comment_list/" class="menu-link">
+                    <i class="fa fa-comments"></i>
+                    <span>视频评论数据</span>
+                </a>
+            </div>
+            <div class="menu-title">数据可视化</div>
+            <div class="menu-item">
+                <a href="/home/part1/" class="menu-link">
+                    <i class="fa fa-map"></i>
+                    <span>用户的地区分布</span>
+                </a>
+            </div>
+            <div class="menu-item">
+                <a href="/home/part2/" class="menu-link">
+                    <i class="fa fa-users"></i>
+                    <span>粉丝信息分布</span>
+                </a>
+            </div>
+            <div class="menu-item">
+                <a href="/home/part3/" class="menu-link">
+                    <i class="fa fa-commenting"></i>
+                    <span>评论分析</span>
+                </a>
+            </div>
+            <div class="menu-item">
+                <a href="/home/part4/" class="menu-link">
+                    <i class="fa fa-fire"></i>
+                    <span>情感分享</span>
+                </a>
+            </div>
+            <div class="menu-item">
+                <a href="/home/part5" class="menu-link">
+                    <i class="fa fa-cloud"></i>
+                    <span>词云图一览</span>
+                </a>
+            </div>
+            <div class="menu-title">点赞数预测</div>
+            <div class="menu-item">
+                <a href="/home/predict/" class="menu-link">
+                    <i class="fa fa-cloud"></i>
+                    <span>点赞数预测</span>
+                </a>
+            </div>
+            <div class="menu-title">AI分析</div>
+            <div class="menu-item">
+                <a href="/home/get_ai/" class="menu-link">
+                    <i class="fa fa-robot"></i>
+                    <span>短视频AI分析与建议</span>
+                </a>
+            </div>
+            <div class="menu-title">账号管理</div>
+            <div class="menu-item">
+                <a href="/home/changeInfo/" class="menu-link">
+                    <i class="fa fa-user"></i>
+                    <span>个人信息管理</span>
+                </a>
+            </div>
+            <div class="menu-item">
+                <a href="/home/logout/" class="menu-link">
+                    <i class="fa fa-sign-out"></i>
+                    <span>退出登录</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <nav class="topbar">
+            <div class="user-menu">
+                <div class="user-dropdown">
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            {% block content %}
+
+            {% endblock %}
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

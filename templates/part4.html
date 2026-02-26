@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="page-content">
+    <h1 class="page-title">
+        <i class="fa fa-fire">情感分析</i>
+    </h1>
+    <section class="no-padding-bottom">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="block"
+                         style="background-color: white; border-radius: var(--border-radius); box-shadow: var(--box-shadow); overflow: hidden; margin-bottom: 1.5rem;">
+                        <div class="title">
+                            <strong class="d-block" style="color:#4e73df; font-size: 1.2rem;">情感得分区间</strong>
+                            <span class="d-block text-muted small"></span>
+                        </div>
+                        <div class="block-body p-0">
+                            <div id="main1" style="width: 100%;height: 600px; border-radius: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="block"
+                         style="background-color: white; border-radius: var(--border-radius); box-shadow: var(--box-shadow); overflow: hidden; margin-bottom: 1.5rem;">
+                        <div class="title">
+                            <strong class="d-block" style="color:#4e73df; font-size: 1.2rem;">情感性格分析</strong>
+                            <span class="d-block text-muted small"></span>
+                        </div>
+                        <div class="block-body p-0">
+                            <div id="main2" style="width: 100%;height: 600px; border-radius: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="{% static 'js/echarts.js'%}"></script>
+<script>
+// 情感得分区间分布图（main1）
+var chartDom = document.getElementById('main1');
+var scoreChart = echarts.init(chartDom);
+var scoreOption;
+
+// 得分区间柱状图渐变色
+const scoreGradient = new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+    { offset: 0, color: '#4e73df' },
+    { offset: 1, color: '#809fff' }
+]);
+
+scoreOption = {
+    title: {
+        text: '情感得分区间分布',
+        left: 'center',
+        textStyle: {
+            fontSize: 18,
+            fontWeight: 'bold',
+            color: '#4e73df'
+        },
+        subtext: '0-1分区间内的评论数量分布',
+        subtextStyle: {
+            color: '#666',
+            fontSize: 12
+        },
+        top: 10
+    },
+    tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: 'rgba(255,255,255,0.95)',
+        borderColor: '#eee',
+        padding: 10,
+        formatter: function(params) {
+            return `<div style="font-weight:bold">${params[0].name}</div>
+                    <div>评论数量：${params[0].value}条</div>`;
+        }
+    },
+    grid: {
+        left: '5%',
+        right: '5%',
+        bottom: '15%',  // 适配区间标签
+        top: '15%',
+        containLabel: true
+    },
+    xAxis: {
+        type: 'category',
+        data: {{name_list | safe}},
+        axisLine: { lineStyle: { color: '#eee' } },
+        axisTick: { show: false },
+        axisLabel: {
+            color: '#666',
+            fontSize: 12,
+            rotate: 30,  // 区间标签倾斜防重叠
+            interval: 0
+        }
+    },
+    yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: '#f1f1f1' } },
+        axisLabel: { color: '#666', formatter: '{value}条' }
+    },
+    series: [
+        {
+            data: {{value_list | safe}},
+            type: 'bar',
+            barWidth: '60%',
+            itemStyle: {
+                color: scoreGradient,
+                borderRadius: [6, 6, 0, 0]
+            },
+            showBackground: true,
+            backgroundStyle: {
+                color: 'rgba(180, 180, 180, 0.2)',
+                borderRadius: [6, 6, 0, 0]
+            },
+            emphasis: {
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#2d5be3' },
+                        { offset: 1, color: '#6b86ff' }
+                    ])
+                }
+            },
+            animation: true,
+            animationDuration: 1200
+        }
+    ]
+};
+
+scoreChart.setOption(scoreOption);
+
+</script>
+<script>
+// 情感倾向圆环图（main2）
+var chartDom = document.getElementById('main2');
+var sentimentChart = echarts.init(chartDom);
+var sentimentOption;
+
+// 情感倾向配色（语义化颜色）
+const sentimentColors = [
+    new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#1cc88a' }, { offset: 1, color: '#13a875' }]), // 积极-绿色
+    new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#e74a3b' }, { offset: 1, color: '#c42c1c' }]), // 消极-红色
+    new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#f6c23e' }, { offset: 1, color: '#e3a807' }])  // 中性-黄色
+];
+
+sentimentOption = {
+    title: {
+        text: '情感倾向分布',
+        left: 'center',
+        textStyle: {
+            fontSize: 18,
+            fontWeight: 'bold',
+            color: '#4e73df'
+        },
+        subtext: '积极/消极/中性评论占比',
+        subtextStyle: {
+            color: '#666',
+            fontSize: 12
+        },
+        top: 10
+    },
+    tooltip: {
+        trigger: 'item',
+        backgroundColor: 'rgba(255,255,255,0.95)',
+        borderColor: '#eee',
+        padding: 12,
+        formatter: function(params) {
+            return `<div style="font-weight:bold; color:${params.color}">${params.name}</div>
+                    <div>数量：${params.value}条</div>
+                    <div>占比：${params.percent.toFixed(1)}%</div>`;
+        }
+    },
+    legend: {
+        top: '15%',
+        left: 'center',
+        textStyle: { color: '#666', fontSize: 12 },
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 20
+    },
+    series: [
+        {
+            name: '情感类型',
+            type: 'pie',
+            radius: ['45%', '70%'], // 圆环比例
+            center: ['50%', '60%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+                borderRadius: 12, // 圆角扇区
+                borderColor: '#fff',
+                borderWidth: 3,
+                shadowBlur: 5
+            },
+            color: sentimentColors,
+            label: {
+                show: false,
+                position: 'center'
+            },
+            emphasis: {
+                label: {
+                    show: true,
+                    fontSize: 24,
+                    fontWeight: 'bold',
+                    color: '#333'
+                }
+            },
+            labelLine: { show: false },
+            data: {{result | safe}},
+            animation: true,
+            animationDuration: 1500,
+            animationDelay: (idx) => idx * 200 // 逐项动画
+        }
+    ]
+};
+
+sentimentChart.setOption(sentimentOption);
+
+// 窗口自适应
+window.addEventListener('resize', function() {
+    scoreChart.resize();
+    sentimentChart.resize();
+});
+</script>
+{% endblock %}

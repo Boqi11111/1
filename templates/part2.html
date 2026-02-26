@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="page-content">
+    <h1 class="page-title">
+        <i class="fa fa-user">粉丝区间</i>
+    </h1>
+    <section class="no-padding-bottom">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="block"
+                         style="background-color: white; border-radius: var(--border-radius); box-shadow: var(--box-shadow); overflow: hidden; margin-bottom: 1.5rem;">
+                        <div class="title">
+                            <strong class="d-block" style="color:#4e73df; font-size: 1.2rem;">粉丝区间分图</strong>
+                            <span class="d-block text-muted small">粉丝区间</span>
+                        </div>
+                        <div class="block-body p-0">
+                            <div id="main1" style="width: 100%;height: 600px; border-radius: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+                                <div class="col-lg-6">
+                    <div class="block"
+                         style="background-color: white; border-radius: var(--border-radius); box-shadow: var(--box-shadow); overflow: hidden; margin-bottom: 1.5rem;">
+                        <div class="title">
+                            <strong class="d-block" style="color:#4e73df; font-size: 1.2rem;">粉丝排行Top10</strong>
+                            <span class="d-block text-muted small">粉丝量最多</span>
+                        </div>
+                        <div class="block-body p-0">
+                            <div id="main2" style="width: 100%;height: 600px; border-radius: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="{% static 'js/echarts.js'%}"></script>
+<script src="{% static 'js/china.js'%}"></script>
+<script>
+// 饼图（main1）美化
+var chartDom = document.getElementById('main1');
+var pieChart = echarts.init(chartDom);
+var pieOption;
+
+// 饼图配色（渐变色+对比色组合）
+const pieColors = [
+  new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#4e73df'}, {offset: 1, color: '#2e5bc7'}]),
+  new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#1cc88a'}, {offset: 1, color: '#13a875'}]),
+  new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#f6c23e'}, {offset: 1, color: '#e3a807'}]),
+  new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#e74a3b'}, {offset: 1, color: '#c42c1c'}]),
+  new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#36b9cc'}, {offset: 1, color: '#259cae'}])
+];
+
+pieOption = {
+  tooltip: {
+    trigger: 'item',
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderColor: '#eee',
+    borderWidth: 1,
+    padding: 12,
+    formatter: function(params) {
+      return `<div style="font-weight:bold; color:#4e73df">${params.name}</div>
+              <div>占比：${params.percent.toFixed(1)}%</div>
+              <div>数量：${params.value}人</div>`;
+    },
+    textStyle: {color: '#333'},
+    shadowBlur: 5,
+    shadowColor: 'rgba(0,0,0,0.1)'
+  },
+  legend: {
+    orient: 'vertical',
+    left: 'left',
+    top: 'center',
+    textStyle: {color: '#666', fontSize: 12},
+    icon: 'circle', // 圆形图例
+    itemWidth: 8,
+    itemHeight: 8,
+    itemGap: 15
+  },
+  series: [
+    {
+      name: '粉丝区间',
+      type: 'pie',
+      radius: ['40%', '70%'], // 环形饼图（更现代）
+      center: ['65%', '50%'], // 右移居中
+      data: {{result|safe}},
+      color: pieColors,
+      label: {
+        show: true,
+        position: 'outside',
+        formatter: '{b}: {d}%', // 显示名称+百分比
+        fontSize: 12,
+        color: '#555',
+        // 连接线样式
+        lineHeight: 15,
+        connectorColor: '#ddd',
+        connectorLength: 15
+      },
+      labelLine: {
+        show: true,
+        length: 10,
+        length2: 20
+      },
+      emphasis: {
+        itemStyle: {
+          shadowBlur: 15,
+          shadowOffsetX: 0,
+          shadowColor: 'rgba(0, 0, 0, 0.3)'
+        },
+        scale: true, // 高亮时放大
+        scaleSize: 5
+      },
+      // 加载动画
+      animation: true,
+      animationDuration: 1500,
+      animationEasing: 'elasticOut',
+      animationDelay: function(idx) {
+        return idx * 100; // 逐项延迟动画，更有层次感
+      }
+    }
+  ]
+};
+
+pieChart.setOption(pieOption);
+
+// 柱状图（main2）美化
+var barChartDom = document.getElementById('main2');
+var barChart = echarts.init(barChartDom);
+var barOption;
+
+// 柱状图配色
+const barColor = new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+  {offset: 0, color: '#4e73df'},
+  {offset: 1, color: '#809fff'}
+]);
+
+barOption = {
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: {type: 'shadow'},
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderColor: '#eee',
+    padding: 10,
+    formatter: function(params) {
+      return `<div style="font-weight:bold; color:#4e73df">${params[0].name}</div>
+              <div>粉丝数量：${params[0].value}人</div>`;
+    }
+  },
+  grid: {
+    left: '3%',
+    right: '4%',
+    bottom: '3%',
+    containLabel: true
+  },
+  xAxis: [
+    {
+      type: 'category',
+      data: {{name_list|safe}},
+      axisTick: {alignWithLabel: true},
+      axisLine: {lineStyle: {color: '#eee'}}, // x轴线颜色
+      axisLabel: {
+        color: '#666',
+        fontSize: 12,
+        rotate: 30, // 文字倾斜，避免重叠
+        interval: 0 // 强制显示所有标签
+      }
+    }
+  ],
+  yAxis: [
+    {
+      type: 'value',
+      axisLine: {show: false}, // 隐藏y轴线
+      splitLine: {lineStyle: {color: '#f1f1f1'}}, // 网格线浅色
+      axisLabel: {
+        color: '#666',
+        formatter: '{value}'
+      }
+    }
+  ],
+  series: [
+    {
+      name: '粉丝数量',
+      type: 'bar',
+      barWidth: '50%', // 调整柱宽
+      data: {{value_list|safe}},
+      itemStyle: {
+        color: barColor,
+        borderRadius: [4, 4, 0, 0] // 顶部圆角
+      },
+      // 柱状图动画
+      animation: true,
+      animationDuration: 1200,
+      animationEasing: 'cubicOut',
+      // 鼠标悬停效果
+      emphasis: {
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            {offset: 0, color: '#2d5be3'},
+            {offset: 1, color: '#6b86ff'}
+          ])
+        }
+      }
+    }
+  ]
+};
+
+barChart.setOption(barOption);
+
+// 窗口大小变化时自适应
+window.addEventListener('resize', function() {
+  pieChart.resize();
+  barChart.resize();
+});
+</script>
+{% endblock %}
